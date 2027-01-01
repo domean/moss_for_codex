@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOSS · Codex</title>
+<link rel="icon" href="../../art/moss.ico" type="image/x-icon">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/station.css">
+<link rel="stylesheet" href="css/preview.css">
+<link rel="stylesheet" href="css/extensions.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/terminal.css">
+<link rel="stylesheet" href="css/voice.css">
+<link rel="stylesheet" href="css/remote.css">
+<link rel="stylesheet" href="css/maintenance.css">
+<link rel="stylesheet" href="css/workspace.css">
+<link rel="stylesheet" href="css/library.css">
+<link rel="stylesheet" href="css/boot.css">
+<script src="js/boot.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand row"><svg viewBox="0 0 36 36" width="31" height="31" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 27.5a8 8 0 0 1-2-14A12 12 0 0 1 28.7 13a8 8 0 0 1-1 15H9Z"/><path d="m11 15 4.5 4-4.5 4M19 23h5"/></svg>Codex<button class="icon end" title="折叠侧栏" data-action="sidebar"><i data-icon="side"></i></button></div>
+  <nav>
+    <div class="row session-search" role="search">
+      <i data-icon="search"></i>
+      <input id="sessionSearch" type="search" maxlength="200" placeholder="搜索会话和文件" aria-label="搜索会话和文件" aria-controls="searchResults" spellcheck="false" writingsuggestions="false" autocomplete="off">
+      <button id="quickFile" class="icon" type="button" aria-label="搜索工作区文件" title="工作区文件 (Ctrl+P)"><i data-icon="folder"></i></button>
+      <button id="searchClear" class="icon" type="button" aria-label="清空搜索" title="清空搜索" hidden><i data-icon="close"></i></button>
+    </div>
+    <button data-action="new" class="new row"><i data-icon="new"></i>新对话</button>
+    <button type="button" id="extensionsEntry" class="row" aria-controls="extensionsPage" aria-expanded="false"><i data-icon="grid"></i>扩展</button>
+    <button type="button" id="tokenEntry" class="row" aria-controls="tokenPage" aria-expanded="false"><i data-icon="timer"></i>Token 用量<span id="tokenAlertDot" class="end" hidden title="已达到用量提醒阈值">●</span></button>
+  </nav>
+  <section class="projects" id="sessionLists">
+    <div class="library-tabs row" role="group" aria-label="会话视图">
+      <button type="button" data-library="projects" aria-pressed="true">项目</button>
+      <button type="button" data-library="groups" aria-pressed="false" hidden>分组</button>
+      <button type="button" id="newSection" class="icon" title="新建分组" aria-label="新建分组" hidden><i data-icon="plus"></i></button>
+      <button type="button" id="unreadOnly" class="icon end" aria-label="只看未读" title="只看未读" aria-pressed="false"><i data-icon="unread"></i></button>
+      <button type="button" id="archives" class="icon" aria-label="已归档" title="已归档" aria-pressed="false"><i data-icon="archive"></i></button>
+    </div>
+    <div id="sidebarBody">
+      <div id="libraryNote" role="status" hidden></div>
+      <div id="pinnedList"></div>
+      <div id="sectionList"></div>
+      <div id="projectView">
+        <div id="projectList"></div>
+        <div id="standaloneLabel" class="label row sep">不在项目</div>
+        <div id="history"></div>
+        <div id="recentMore"></div>
+      </div>
+      <div id="archiveList" hidden></div>
+    </div>
+  </section>
+  <section class="projects" id="searchResults" aria-label="搜索结果" hidden>
+    <div class="search-sources" role="group" aria-label="搜索范围">
+      <button type="button" aria-pressed="true" data-scope="messages">会话内容</button>
+      <button type="button" aria-pressed="false" data-scope="records" id="searchFiles">文件记录</button>
+      <button type="button" aria-pressed="false" data-scope="files" title="Ctrl+P">工作区文件</button>
+      <button type="button" aria-pressed="false" data-scope="content" title="Ctrl+Shift+F">文件正文</button>
+    </div>
+    <div id="workspaceFilters" class="row" hidden>
+      <input id="filePattern" aria-label="筛选文件名" placeholder="文件类型，如 *.js" maxlength="80" autocomplete="off" spellcheck="false">
+      <button type="button" id="matchCase" title="区分大小写" aria-label="区分大小写" aria-pressed="false">Aa</button>
+    </div>
+    <div id="workspaceScope" hidden></div>
+    <div class="label" id="searchStatus" role="status"></div>
+    <div id="searchMatches"></div>
+  </section>
+  <section class="themes">
+    <div class="label row">切换皮肤<span class="end mono" id="number"></span></div>
+    <div id="choices"></div>
+  </section>
+  <div class="profile row" title="点击选择显示名称来源"><b id="avatar">?</b><span id="userName"></span><span id="account" class="end"></span><button id="settingsEntry" class="icon" title="设置" aria-label="设置"><i data-icon="settings"></i></button></div>
+</aside>
+<main>
+  <div id="wall"><span class="lamp"></span></div>
+  <div class="veil"></div>
+  <header class="row">
+    <button class="icon restore" data-action="sidebar" title="展开侧栏"><i data-icon="side"></i></button>
+    <div class="crumb row"><i data-icon="folder"></i><span id="project">工作区</span> <i data-icon="right"></i><strong id="thread">新对话</strong></div>
+    <div class="end row actions">
+      <div class="status row" id="signal" title="由本窗口任务的实际运行状态驱动"><span class="beacon"><span class="lamp"></span></span><span id="status" aria-live="polite">等待输入</span></div>
+      <button class="icon" id="remoteEntry" type="button" aria-label="设备与工作区" title="设备与工作区" aria-haspopup="dialog" aria-controls="remoteDialog"><i data-icon="monitor"></i></button>
+      <button class="icon" id="terminalEntry" type="button" aria-label="本机终端" title="打开本机终端" aria-haspopup="dialog" aria-controls="terminalDialog"><i data-icon="terminal"></i></button>
+      <button class="icon pv-toggle" type="button" aria-label="文件预览" title="打开文件预览" aria-controls="filePreview" aria-expanded="false"><i data-icon="preview"></i></button>
+      <div class="winctl" id="winctl" role="group" aria-label="窗口控制">
+        <button type="button" data-win="min" title="最小化" aria-label="最小化"><i data-icon="winMin"></i></button>
+        <button type="button" data-win="max" id="winMax" title="最大化" aria-label="最大化"><i data-icon="winMax"></i></button>
+        <button type="button" data-win="close" title="关闭" aria-label="关闭"><i data-icon="winClose"></i></button>
+      </div>
+    </div>
+  </header>
+  <div class="stage">
+  <section class="hero">
+    <div class="over row"><span class="bars"></span><span id="tag"></span></div>
+    <h1></h1>
+    <div id="sub" class="mono"></div>
+    <div class="mark row"><b></b><span></span><b></b><b></b></div>
+  </section>
+  <div class="workspace">
+    <section id="threadGoal" aria-label="会话目标" hidden>
+      <i data-icon="timer"></i>
+      <button type="button" data-goal="edit" aria-label="查看会话目标"></button>
+      <span class="goal-usage" hidden></span>
+      <span class="goal-status"></span>
+      <button type="button" data-goal="toggle"></button>
+    </section>
+    <div class="conversation-view">
+      <div id="conversationFind" class="row" role="search" hidden>
+        <input type="search" maxlength="200" placeholder="查找当前会话" aria-label="查找当前会话" autocomplete="off">
+        <span role="status"></span>
+        <button type="button" class="icon" data-find="prev" title="上一处 (Shift+Enter)" aria-label="上一处"><i data-icon="up"></i></button>
+        <button type="button" class="icon" data-find="next" title="下一处 (Enter)" aria-label="下一处"><i data-icon="down"></i></button>
+        <button type="button" class="icon" data-find="close" aria-label="关闭查找"><i data-icon="close"></i></button>
+      </div>
+      <div class="conversation-rail" id="conversationRail" role="group" aria-label="对话位置" hidden></div>
+      <div class="conversation-preview" id="conversationPreview" role="tooltip" hidden></div>
+      <article id="conversation" aria-label="当前对话" tabindex="0"></article>
+      <button class="row" id="backToBottom" type="button" aria-controls="conversation" hidden><i data-icon="down"></i>回到底部</button>
+    </div>
+    <div id="notice" hidden role="alert"></div>
+    <div class="hello" id="hello"></div>
+    <div class="chatbar row">
+      <button class="chip row" id="dirBtn" data-action="dir" title="选择新对话使用的项目目录"><i data-icon="folder"></i><span id="dirLabel">工作区</span><i data-icon="down"></i></button>
+      <button class="chip row" id="draftSection" title="取消加入分组" hidden></button>
+      <div class="switch single end" id="sourceBadge"><button type="button" title="本对话使用本地目录，点击管理设备与工作区" aria-haspopup="dialog" aria-controls="remoteDialog">本地电脑</button></div>
+    </div>
+    <div id="reader" role="status" hidden>只读 · 会话已在其他窗口打开。再次点击该会话可刷新历史。</div>
+    <div class="queue-panel" role="group" aria-label="会话队列">
+      <section id="messageQueue" class="message-queue" aria-label="待发送消息" hidden></section>
+    </div>
+    <section id="pendingQuestion" class="pending-question" aria-label="待回答的问题" hidden></section>
+    <section id="voicePanel" aria-label="实时语音" hidden>
+      <div class="row voice-bar">
+        <i data-icon="mic"></i><strong id="voiceStatus" role="status">实时语音</strong>
+        <span id="voiceLevel" aria-hidden="true"><b></b></span>
+        <span class="end"></span>
+        <button id="voiceDevices" hidden>设备</button>
+        <button id="voiceMute" hidden>静音</button>
+        <button id="voiceCut" hidden>打断</button>
+        <button id="voiceStart">开始对话</button>
+        <button id="voiceStop" hidden>结束</button>
+        <button id="voiceHide" aria-label="关闭语音面板" title="关闭语音面板">×</button>
+      </div>
+      <div id="voiceOptions" hidden>
+        <label>麦克风<select id="voiceInput"></select></label>
+        <label>扬声器<select id="voiceOutput"></select></label>
+      </div>
+      <p id="voiceHint"></p>
+      <div id="voiceWords" hidden></div>
+      <button id="voiceInsert" hidden>将我的话插入草稿</button>
+    </section>
+    <div class="composer">
+      <div id="dropHint" hidden aria-hidden="true">松开以添加引用</div>
+      <div id="draftConflict" class="row" role="status" hidden><span></span><button class="end" id="compareDrafts">比较草稿</button><button class="end" id="retryDraft" hidden>重试保存</button></div>
+      <div id="replyQuotes" class="reply-quotes" hidden></div>
+      <div id="slashCommands" class="slash-commands" hidden aria-label="内置命令"></div>
+      <div id="skillSuggestions" class="slash-commands" hidden aria-label="选择技能或应用"></div>
+      <div id="attachments" class="attachments" hidden></div>
+      <div class="draft-row">
+        <div class="draft"><button type="button" id="draftPlan" class="message-plan" hidden title="退出计划模式" aria-label="退出计划模式"><i data-icon="bulb"></i>Plan</button><textarea id="draftText" aria-label="输入消息" placeholder="描述任务，Shift + Enter 换行" rows="2" spellcheck="false" writingsuggestions="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><button type="button" hidden id="expandDraft" aria-controls="draftText"></button></div>
+      </div>
+      <div class="row controls">
+        <button class="icon tool" data-action="attach" id="attach" title="添加文件" aria-label="添加文件"><i data-icon="paperclip"></i></button>
+        <button class="row sel" data-action="access" id="access" title="选择权限模式"><i data-icon="shield"></i><span>工作区可写</span><i data-icon="down"></i></button>
+        <span class="end"></span>
+        <div class="usage row" id="usage"></div>
+        <button class="row sel" data-action="model" id="model" title="选择模型与思考强度"><span id="modelName">Codex</span><em id="modelEffort" hidden></em><i data-icon="down"></i></button>
+        <button class="icon tool" id="voiceEntry" type="button" aria-label="实时语音" title="实时语音" aria-controls="voicePanel" aria-expanded="false"><i data-icon="mic"></i></button>
+        <button class="send" data-action="send" title="发送" aria-label="发送"><i data-icon="up"></i></button>
+      </div>
+    </div>
+    <div class="meta row"><i data-icon="monitor"></i><span id="server">离线预览</span><span class="end row"><span class="dot"></span><span id="connection">未连接</span></span></div>
+  </div>
+  </div>
+  <section id="tokenPage" aria-label="Token 用量统计" hidden tabindex="-1"></section>
+  <section id="extensionsPage" aria-label="扩展中心" hidden tabindex="-1">
+    <div class="ext-heading row"><h1>扩展</h1><button id="marketEntry" class="end">市场来源</button><button id="extBack">返回对话</button></div>
+    <div class="ext-toolbar">
+      <div id="extTabs" class="row" role="group" aria-label="扩展类型"></div>
+      <label class="row"><i data-icon="search"></i><input type="search" id="extSearch" placeholder="搜索技能" aria-label="搜索扩展" spellcheck="false" autocomplete="off"></label>
+      <select id="extScope" aria-label="筛选来源"></select>
+      <button id="extRefresh">刷新</button>
+    </div>
+    <div class="ext-subhead row"><span id="extProject"></span><span class="end" id="extCount"></span></div>
+    <div id="extStatus" role="status"></div>
+    <div id="extList"></div>
+    <dialog id="extConfirm" aria-labelledby="extConfirmTitle">
+      <h2 id="extConfirmTitle"></h2><p id="extConfirmBody"></p>
+      <div class="row"><button class="end" id="extCancel" autofocus>取消</button><button class="ext-primary" id="extAccept">确认</button></div>
+    </dialog>
+  </section>
+  <section id="filePreview" aria-label="文件预览" hidden>
+    <div class="pv-grip" role="separator" aria-orientation="vertical" aria-label="调整预览宽度" tabindex="0"></div>
+    <div class="pv-head row">
+      <button type="button" class="icon" data-do="tree" title="项目文件" aria-label="项目文件" aria-controls="pvBrowser"><i data-icon="folder"></i></button>
+      <strong>项目文件</strong>
+      <select aria-label="切换已打开的文件" hidden></select>
+      <button type="button" class="icon" data-do="search" title="搜索工作区文件 (Ctrl+P)" aria-label="搜索工作区文件"><i data-icon="search"></i></button>
+      <button type="button" class="icon" data-do="owners" title="关联会话" aria-label="关联会话" hidden><i data-icon="chat"></i></button>
+      <button type="button" class="icon end" data-do="refresh" title="刷新" aria-label="刷新"><i data-icon="retry"></i></button>
+      <button type="button" class="icon" data-do="wide" title="展开预览" aria-label="展开预览"><i data-icon="expand"></i></button>
+      <button type="button" class="icon" data-do="close" title="收起文件预览" aria-label="收起文件预览"><i data-icon="close"></i></button>
+    </div>
+    <div class="pv-path row">
+      <button type="button" class="icon" data-do="parent" title="上一级" aria-label="上一级"><i data-icon="up"></i></button>
+      <span></span>
+    </div>
+    <div id="pvChanges" class="row" hidden>
+      <span role="status"></span>
+      <button data-do="compare">对比</button>
+      <button data-do="keep">保留草稿</button>
+      <button data-do="reload">重新加载</button>
+    </div>
+    <dialog id="pvCompare" aria-labelledby="pvCompareTitle">
+      <div class="row"><strong id="pvCompareTitle">文件变更对比</strong><button class="end" data-do="copyDraft">复制草稿</button><button data-do="done" autofocus>返回编辑</button></div>
+      <div class="pv-versions">
+        <span>我的草稿</span><span>磁盘内容</span>
+        <pre tabindex="0"></pre><pre tabindex="0"></pre>
+      </div>
+    </dialog>
+    <div id="pvBrowser">
+      <label class="pv-filter row"><i data-icon="search"></i><input type="search" placeholder="筛选当前目录" aria-label="筛选当前目录" spellcheck="false"></label>
+      <div class="pv-tree" aria-label="目录内容"></div>
+    </div>
+    <div class="pv-tools row" hidden>
+      <div class="switch"><button data-do="preview">预览</button><button data-do="source">源码</button></div>
+      <button class="end" data-do="format">格式化</button>
+      <button data-do="save" title="保存 (Ctrl+S)"><i data-icon="save"></i>保存</button>
+    </div>
+    <textarea aria-label="文件源码" spellcheck="false" autocapitalize="off" writingsuggestions="false" hidden></textarea>
+    <div class="pv-render" hidden></div>
+    <div class="pv-status row">
+      <span role="status"></span>
+      <div id="pvMatchNav" class="end row" role="group" aria-label="正文匹配" hidden>
+        <small></small>
+        <button type="button" class="icon" data-hit="prev" aria-label="上一处匹配" title="上一处匹配 (Shift+F3)"><i data-icon="up"></i></button>
+        <button type="button" class="icon" data-hit="next" aria-label="下一处匹配" title="下一处匹配 (F3)"><i data-icon="down"></i></button>
+      </div>
+      <button type="button" data-do="interactive" class="end" aria-pressed="false" title="仅对可信文件启用，重新载入并运行页面内嵌脚本" hidden>启用交互</button>
+      <button type="button" data-do="executePlan" class="end" hidden><i data-icon="play"></i>执行计划</button>
+    </div>
+    <dialog id="planConfirm">
+      <strong>确认执行计划</strong>
+      <p></p>
+      <div class="row"><button type="button" class="end" data-do="cancelPlan">取消</button><button type="button" data-do="confirmPlan">确认执行</button></div>
+    </dialog>
+  </section>
+  <footer class="row"><span class="mono">THE WANDERING EARTH</span><span></span><span class="mono" id="serial"></span><div class="end row mini"></div></footer>
+  <dialog id="panel">
+    <div class="row"><strong id="head"></strong><button class="end icon" data-action="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div id="info"></div>
+  </dialog>
+  <dialog id="imageViewer" aria-label="图片预览">
+    <div class="row image-viewer-bar">
+      <strong id="imageViewerName"></strong>
+      <button id="imageViewerClose" class="end icon" type="button" aria-label="关闭图片预览" title="关闭" autofocus><i data-icon="close"></i></button>
+    </div>
+    <div id="imageViewerContent" aria-live="polite"></div>
+    <div id="imageViewerActions"></div>
+  </dialog>
+</main>
+<dialog id="draftCompare" aria-labelledby="compareTitle">
+  <strong id="compareTitle">选择保留的草稿</strong>
+  <p>选中的版本会替换另一份。取消后保留当前输入，继续暂停自动保存。</p>
+  <div class="draft-pair">
+    <div><strong>本窗口</strong><pre id="localDraft"></pre></div>
+    <div><strong>已保存</strong><pre id="savedDraft"></pre></div>
+  </div>
+  <div class="row"><button id="compareCancel">取消</button><button class="end" id="loadSaved">载入已保存版本</button><button id="keepLocal">保存本窗口版本</button></div>
+</dialog>
+<dialog id="remoteDialog" aria-labelledby="remoteTitle">
+  <div class="remote-title row"><i data-icon="monitor"></i><strong id="remoteTitle">设备与工作区</strong>
+    <button class="end" id="remoteClose" aria-label="关闭设备与工作区">×</button>
+  </div>
+  <div class="remote-nav row" role="group" aria-label="连接管理">
+    <button data-remote-page="host">本机配对</button>
+    <button data-remote-page="workspace">工作区</button>
+    <button data-remote-page="task">远程任务</button>
+  </div>
+  <div id="remoteBody">
+    <section data-remote-section="host">
+      <div class="remote-card">
+        <div class="row"><div><b id="remoteName">本地电脑</b><p id="remoteState"></p></div>
+          <button id="remoteToggle" class="end" hidden></button>
+        </div>
+        <div id="remoteIdentity" hidden></div>
+      </div>
+      <div class="row"><h3>已配对设备</h3><span class="end"></span><button id="remoteRefresh">刷新</button><button id="remotePair" class="remote-main" hidden>配对设备</button></div>
+      <div id="remoteCodeBox" hidden><span>仅在自己的设备上输入此代码</span><strong id="remoteCode"></strong><small id="remoteCountdown"></small></div>
+      <div id="remoteClients"></div>
+    </section>
+    <section data-remote-section="workspace" hidden>
+      <h3>执行环境</h3>
+      <div class="remote-line"><label>环境 ID<input id="remoteEnvironment" maxlength="96" placeholder="例如 studio" spellcheck="false" autocomplete="off"></label><button id="remoteInspect">检查连接</button></div>
+      <details id="remoteRegistration"><summary>连接新环境</summary>
+        <label>执行服务地址<input id="remoteUrl" maxlength="2048" placeholder="wss://…" autocomplete="off" spellcheck="false"></label>
+        <label>访问令牌（可选）<input id="remoteToken" type="password" maxlength="8192" autocomplete="new-password" placeholder="仅用于本次运行"></label>
+        <p>服务在本窗口运行期间保留连接信息。关闭 MOSS 窗口可释放连接。</p>
+        <button class="remote-main" id="remoteAdd">连接执行服务</button>
+      </details>
+      <div id="remoteTarget" class="remote-card" hidden></div>
+      <div class="row"><h3>本机项目</h3><button id="remoteProjects" class="end">读取项目</button></div>
+      <div id="remoteRoots"></div>
+    </section>
+    <section data-remote-section="task" hidden>
+      <div class="remote-card"><div class="row"><b id="remoteAddress">未选择设备</b><button id="remoteChoose" class="end">选择环境</button></div>
+        <p>远程任务在独立临时会话中按只读策略运行。执行结果仅保留在本窗口。</p>
+      </div>
+      <label>目标目录<input id="remoteDir" placeholder="目标设备上的绝对路径" maxlength="2048" autocomplete="off"></label>
+      <label>任务内容<textarea id="remotePrompt" placeholder="描述要在此目录检查的问题…" rows="3" maxlength="8000" spellcheck="false"></textarea></label>
+      <div class="row"><span id="remoteProgress" role="status"></span><span class="end"></span>
+        <button id="remoteRun" class="remote-main">提交远程任务</button><button id="remoteCancel" hidden>停止任务</button>
+      </div>
+      <div id="remoteResult" hidden>
+        <h3 id="remoteResultTitle"></h3><pre id="remoteAnswer"></pre>
+        <details id="remoteChanges" hidden><summary>查看远端差异</summary><pre id="remoteDiff"></pre></details>
+      </div>
+    </section>
+  </div>
+  <div id="remoteNote" role="status"></div>
+</dialog>
+<dialog id="terminalDialog" aria-labelledby="terminalTitle">
+  <div class="term-top row"><i data-icon="terminal"></i><strong id="terminalTitle">本机终端</strong><span id="termPath"></span>
+    <div class="end row term-pages" role="group" aria-label="终端视图">
+      <button id="termLocal" aria-pressed="true">命令</button>
+      <button id="termBackground" aria-pressed="false">后台任务</button>
+    </div>
+    <button class="icon" id="termHide" aria-label="收起终端" title="收起终端，运行中的命令继续执行"><i data-icon="close"></i></button></div>
+  <section id="termJobs" aria-label="当前会话的后台任务" hidden>
+    <div class="term-bar row"><span id="termJobStatus" role="status"></span>
+      <button id="termJobRefresh" class="end">刷新</button><button id="termJobClean">全部停止</button>
+    </div>
+    <div id="termJobList" tabindex="0"></div>
+  </section>
+  <div class="term-bar row">
+    <div id="termTabs" class="row" role="group" aria-label="终端标签"></div>
+    <button class="icon" id="termAdd" title="新建终端标签" aria-label="新建终端标签"><i data-icon="plus"></i></button>
+    <button class="end" id="termClear">清屏</button>
+  </div>
+  <div id="termOutput" tabindex="0" aria-label="命令记录"></div>
+  <div id="termInfo" class="row"><span id="termStatus" role="status"></span><button class="end" id="termRefresh">重新检测</button><button id="termSetup">沙箱设置</button></div>
+  <div class="term-bottom">
+    <div class="term-line row"><i data-icon="terminal"></i><textarea id="termInput" rows="2" maxlength="8000" aria-label="PowerShell 命令" placeholder="输入 PowerShell 命令，Ctrl + Enter 执行" spellcheck="false" autocomplete="off"></textarea></div>
+    <div class="term-actions row">
+      <select id="termMode" aria-label="本次命令权限"><option value="read-only">只读</option><option value="workspace-write">工作区可写</option></select>
+      <select id="termLimit" aria-label="运行时限"><option value="5">5 秒</option><option value="15" selected>15 秒</option><option value="30">30 秒</option></select>
+      <span>每次运行使用独立进程，超时自动停止</span>
+      <button id="termRun" class="end row"><i data-icon="play"></i>运行</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="termConfirm" aria-labelledby="termConfirmTitle">
+  <strong id="termConfirmTitle">允许这条命令写入当前工作区？</strong>
+  <p></p><pre></pre>
+  <div class="row"><button class="end" id="termCancel" autofocus>取消</button><button id="termYes">确认并运行</button></div>
+</dialog>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="set-heading row"><strong id="settingsTitle">设置</strong><button id="settingsClose" class="icon end" aria-label="关闭设置"><i data-icon="close"></i></button></div>
+  <div class="set-layout">
+    <div id="settingsSections" role="group" aria-label="设置分类"></div>
+    <div id="settingsContent">
+      <section data-group="general">
+        <h2>启动与通知</h2>
+        <label>播放启动动画<input id="prefAnimation" type="checkbox"></label>
+        <label>欢迎与连接失败语音<input id="prefVoice" type="checkbox"></label>
+        <label>任务完成提示音<input id="prefSound" type="checkbox"></label>
+        <label>侧栏未读标记<input id="prefUnread" type="checkbox"></label>
+        <p>启动偏好从下次打开窗口起生效。其他本地设置保存后立即生效。</p>
+        <h2>实时语音</h2>
+        <button id="voiceRead">读取账户音色</button>
+        <div id="accountVoices" hidden>
+          <label>回复音色<select id="voicePicker"></select></label>
+          <button id="voiceApply">更新账户音色</button>
+        </div>
+        <p id="voiceDescription"></p>
+        <h2>扩展</h2>
+        <button id="settingsExtensions">管理技能、MCP、插件与应用</button>
+      </section>
+      <section data-group="appearance" hidden>
+        <h2>外观</h2>
+        <label>主题<select id="prefSkin"></select></label>
+        <label>对话字号<select id="prefSize"></select></label>
+        <label>对话最大宽度<select id="prefWidth"></select></label>
+        <div id="prefSample">在轨运行 · MOSS<br>这段文字预览对话字号。</div>
+        <p>主题保存在 MOSS 项目中。字号和宽度只应用到本机 MOSS。</p>
+      </section>
+      <section data-group="model" hidden>
+        <h2>新对话默认值</h2>
+        <label>模型<select id="prefModel"></select></label>
+        <label>思考强度<select id="prefEffort"></select></label>
+        <p>保存到本机后，从下一次新建对话开始使用。已有会话保留各自的选择。</p>
+        <h2>Codex 共享配置</h2>
+        <p id="sharedDescription"></p>
+        <div class="set-actions"><button id="sharedRead">读取当前值</button><button id="sharedWrite" disabled>写入所选模型</button><button id="sharedRestore" disabled>恢复上个版本</button></div>
+        <p>写入和恢复仅涉及用户配置中的模型与思考强度。其他 Codex 客户端重新加载后也会使用这些默认值。</p>
+      </section>
+      <section data-group="access" hidden>
+        <h2>权限</h2>
+        <label>默认权限<select id="prefPermission"></select></label>
+        <p>从下次打开会话起使用。完全访问需在当前对话中手动开启。</p>
+        <h2>Windows 沙箱</h2>
+        <p id="sandboxReadout">点击检测查看当前环境。</p>
+        <div class="set-actions"><button id="sandboxCheck">检测状态</button><button id="sandboxNormal" disabled>普通设置</button><button id="sandboxAdmin" disabled>管理员设置</button></div>
+        <p id="sandboxProgress"></p>
+      </section>
+      <section data-group="memory" hidden>
+        <h2>当前会话</h2>
+        <p id="memoryTarget"></p>
+        <div class="set-actions"><button id="memoryRead">查看记忆摘要</button><button id="memoryOn">允许记忆</button><button id="memoryOff">停用记忆</button></div>
+        <div id="memorySummary" tabindex="0" hidden></div>
+        <p>摘要只在主动查看后显示。协议无法读回当前开关值，空摘要也可能表示记忆尚未生成。</p>
+        <h2>共享记忆</h2>
+        <div class="set-actions"><button id="memoryStatus">查询状态</button><span id="memoryCount"></span></div>
+        <p>重置会影响共用本机 Codex 配置的所有会话。此操作无法从 MOSS 恢复。请先查询状态。</p>
+        <button id="memoryReset" disabled>重置共享记忆…</button>
+      </section>
+      <section data-group="account" hidden>
+        <h2>Codex 账户</h2><div id="accountDetails"></div>
+        <div class="set-actions"><button id="accountRefresh">刷新账户</button><button id="accountLogin">登录</button><button id="accountCancel" hidden>取消登录</button><button id="accountLogout" hidden>退出登录</button></div>
+        <p id="accountProgress"></p>
+        <p>通过系统浏览器登录 ChatGPT。登录或退出会影响共用 Codex 账户的其他客户端，不会删除本机会话。</p>
+        <button id="accountDisplay">更改侧栏显示名称</button>
+      </section>
+      <section data-group="about" hidden>
+        <h2>备份与恢复</h2>
+        <p>本机偏好保存在 %LOCALAPPDATA%\MOSS。保存前保留上一版。恢复范围包括启动、通知、字号、宽度和默认模型与权限。</p>
+        <button id="prefRestore">恢复上次本机设置</button>
+        <h2>项目与服务</h2>
+        <button id="migrationEntry">迁移项目配置</button>
+        <button id="diagnosticEntry">诊断与反馈</button>
+        <h2>关于 MOSS</h2>
+        <p id="settingsVersion"></p>
+        <p id="settingsFeatures"></p>
+      </section>
+    </div>
+  </div>
+  <div class="set-footer row"><span id="settingsMessage" role="status"></span><button id="prefSave" class="end">保存本机设置</button></div>
+</dialog>
+<dialog id="maintenanceDialog" aria-labelledby="toolsTitle">
+  <div class="tools-head row">
+    <strong id="toolsTitle">维护工具</strong>
+    <button id="toolsClose" class="end" aria-label="关闭维护工具">×</button>
+  </div>
+  <div class="tools-tabs row">
+    <button data-tools="markets">市场来源</button>
+    <button data-tools="migration">配置迁移</button>
+    <button data-tools="feedback">诊断与反馈</button>
+  </div>
+  <div id="toolsContent">
+    <section data-tools-view="markets">
+      <div class="row"><h3>已配置的市场</h3><button class="end" id="marketRead">刷新</button></div>
+      <p id="marketHint"></p>
+      <div id="marketList"></div>
+      <h3>添加市场</h3>
+      <label>本机目录或 HTTPS 仓库地址<input id="marketSource" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="包含市场清单的目录或仓库"></label>
+      <div class="row"><input aria-label="Git 分支或标签" id="marketRef" placeholder="Git 分支或标签（可选）" maxlength="141" autocomplete="off">
+        <button class="tools-action" id="marketAdd">检查来源</button></div>
+    </section>
+    <section data-tools-view="migration" hidden>
+      <h3>当前项目</h3>
+      <div id="migrationRoot" class="tools-info"></div>
+      <p>在当前目录检测 Claude Code 项目配置。选择需要的类型，可恢复最近一次迁移的文件。</p>
+      <div class="row"><button id="migrationScan">检测项目配置</button><button id="migrationState">检查恢复点</button></div>
+      <div id="migrationRows"></div>
+      <button id="migrationApply" class="tools-action" hidden>核对并导入</button>
+      <div id="migrationBackup" hidden>
+        <h3>最近一次迁移</h3>
+        <p id="migrationWhen"></p>
+        <button id="migrationRestore">恢复迁移前的文件</button>
+      </div>
+    </section>
+    <section data-tools-view="feedback" hidden>
+      <div class="row"><h3>本机服务</h3><button id="diagRead" class="end">刷新诊断</button></div>
+      <div id="diagValues"></div>
+      <div class="row"><h3>反馈</h3>
+        <select class="end" id="feedbackCategory" aria-label="反馈类型">
+          <option value="bug">问题报告</option><option value="good">体验良好</option><option value="bad">体验欠佳</option><option value="other">其他</option>
+        </select>
+      </div>
+      <textarea id="feedbackText" aria-label="反馈内容" placeholder="请描述操作步骤和实际结果，省略隐私信息" rows="4" maxlength="4000" spellcheck="false"></textarea>
+      <div class="row"><label class="tools-check"><input type="checkbox" id="feedbackMetrics">附带数值诊断</label>
+        <button class="end tools-action" id="feedbackPreview">脱敏预览</button>
+      </div>
+      <div id="feedbackReady" hidden>
+        <h3>核对反馈内容</h3>
+        <pre class="tools-info" id="feedbackBody"></pre>
+        <p>请核对剩余的敏感信息。Codex 会附加版本、时间和报告标识。日志和对话内容默认排除。</p>
+        <div class="row"><button id="feedbackSave">保存本机 ZIP</button><button id="feedbackSend">提交给 OpenAI</button></div>
+      </div>
+    </section>
+  </div>
+  <div id="toolsNotice" role="status"></div>
+</dialog>
+<dialog id="memoryConfirm" aria-labelledby="memoryWarning">
+  <h2 id="memoryWarning">重置共享记忆？</h2>
+  <p>影响所有使用此 Codex 配置的会话。无法撤销。</p>
+  <label>请输入「清除记忆」确认<input id="memoryPhrase" autocomplete="off" spellcheck="false"></label>
+  <div class="row"><button id="memoryCancel" class="end" autofocus>取消</button><button id="memoryYes" disabled>确认清除</button></div>
+</dialog>
+<dialog id="settingsConfirm" aria-labelledby="settingsQuestion">
+  <h2 id="settingsQuestion"></h2><p></p><div class="row"><button id="settingsNo" class="end" autofocus>取消</button><button id="settingsYes">确认</button></div>
+</dialog>
+<dialog id="goalDialog" aria-labelledby="goalTitle">
+  <form>
+    <h2 id="goalTitle">会话目标</h2>
+    <label for="goalObjective">要完成什么？</label>
+    <textarea id="goalObjective" required maxlength="4000" rows="5"></textarea>
+    <div id="goalBudgetRow" hidden>
+      <label for="goalBudget">Token 预算</label>
+      <input id="goalBudget" inputmode="numeric" autocomplete="off" placeholder="留空表示不限" maxlength="16" pattern="[0-9]+">
+      <small id="goalSpent"></small>
+    </div>
+    <p class="goal-error" role="alert" hidden></p>
+    <div class="goal-actions">
+      <button type="button" data-goal="clear">清除目标</button>
+      <button type="button" data-goal="cancel">关闭</button>
+      <button type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="reviewDialog" aria-labelledby="reviewTitle">
+  <form>
+    <h2 id="reviewTitle">代码审查</h2>
+    <small id="reviewPermission"></small>
+    <label for="reviewType">审查范围</label>
+    <select id="reviewType"></select>
+    <div class="review-argument" hidden>
+      <label for="reviewValue"></label>
+      <input id="reviewValue" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="review-custom" hidden>
+      <label for="reviewInstructions">审查要求</label>
+      <textarea id="reviewInstructions" maxlength="4000" rows="4" placeholder="例如，检查异常退出时草稿能否恢复"></textarea>
+    </div>
+    <p class="goal-error" role="alert" hidden></p>
+    <div class="goal-actions">
+      <button type="button">取消</button>
+      <button type="submit">开始审查</button>
+    </div>
+  </form>
+</dialog>
+<div id="usageCard" class="usage-card" role="tooltip" hidden></div>
+<div id="routeTip" class="uc-route-tip" role="tooltip" hidden></div>
+<div id="resize" aria-hidden="true"><b data-edge="n"></b><b data-edge="s"></b><b data-edge="w"></b><b data-edge="e"></b><b data-edge="nw"></b><b data-edge="ne"></b><b data-edge="sw"></b><b data-edge="se"></b></div>
+<script src="js/themes.js"></script>
+<template id="bootLogo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="34 89 179 62" fill="none" stroke="#f9fafc" stroke-width="5.25" stroke-linejoin="miter">
+<title>550W</title>
+<path d="M38.25 133.25 A19.4 19.4 0 0 0 71.12 137.55"/>
+<path d="M69.65 95.25H50.42L44.1 115.15 C54.65 103.8 74.25 108.24 77.13 123.58 C78.32 137.52 85.25 145.55 96.17 145.55 C102.88 145.55 108 142.42 111.5 136.87"/>
+<path d="M110.34 95.25H90.78L84.4 115.15 C94.97 103.68 113.42 108.61 117.1 124.72 C120.62 140.17 136.48 149.33 151.36 144.16"/>
+<path stroke="none" fill="#f9fafc" d="M169.1 104.27 172.74 93.15H178.32L191.63 133.63 204.69 93.15H210.68L194.09 144.48H188.81L175.47 103.66 173.1 111.13Z"/>
+<path stroke="none" fill="#ec0011" d="M116.05 108.65 Q123.73 92.8 142.35 91.24 L158.35 136.12 C169.15 125.5 166.48 108.7 151.85 103.03 L149.68 96.81 C172.13 101.91 177.95 130.44 155.85 144.38 L139.02 96.94 Q125.29 99.41 119.88 113.24Z"/>
+</svg>
+</template>
+<script src="js/station.js"></script>
+<script src="js/workspace.js"></script>
+<script src="js/conversation-tools.js"></script>
+<script src="js/library.js"></script>
+<script src="js/session-tools.js"></script>
+<script src="js/token-page.js"></script>
+<script src="js/extensions.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/terminal.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/remote.js"></script>
+<script src="js/maintenance.js"></script>
+<script src="vendor/node_modules/markdown-it/dist/browser/markdown-it.umd.min.js"></script>
+<script src="vendor/node_modules/dompurify/dist/purify.min.js"></script>
+<script src="js/preview.js"></script>
+</body>
+</html>

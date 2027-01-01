@@ -1,0 +1,85 @@
+.extensions-view :is(.hero,.workspace){display:none!important}
+.chat article:has(.note.awaiting){mask-image:none}
+.note.awaiting:has(.mcp-form) .body{max-height:min(46dvh,430px)}
+.mcp-form{display:grid;gap:12px;margin-top:10px;white-space:normal}
+.mcp-error{color:var(--a);align-self:center;margin-right:auto;font-size:12px;white-space:normal}
+.mcp-field{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.mcp-form small{color:var(--quiet);font-size:12px}
+.mcp-form :is(input:not([type=checkbox]),select){font:inherit;color:var(--text);background:color-mix(in srgb,var(--tint),var(--surface));border:1px solid var(--line);border-radius:7px;padding:6px 9px;width:100%;min-width:0}
+.mcp-form option{background:var(--surface)}
+.mcp-form :is(input,select):focus-visible{outline:1px solid var(--a)}
+.mcp-options{display:flex;flex-wrap:wrap;gap:6px}
+.mcp-options label{gap:5px;cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:5px 9px}
+.mcp-options label:has(:checked){background:var(--tint);border-color:var(--a)}
+.mcp-options input{margin:0;accent-color:var(--a)}
+#extensionsEntry[aria-expanded=true]{background:var(--tint);color:var(--a)}
+#extensionsPage{position:absolute;inset:68px 0 32px;z-index:2;padding:18px clamp(16px,4cqw,64px) 36px;overflow:auto;scrollbar-gutter:stable}
+#extensionsPage>*:not(dialog){max-width:1040px;margin-inline:auto}
+#extensionsPage h1{font-size:27px;letter-spacing:.04em;margin:0}
+.ext-heading{margin-bottom:20px}
+#extensionsPage :is(button,select),.ext-toolbar label{
+ font:inherit;font-size:13px;background:color-mix(in srgb,var(--surface) 90%,transparent);
+ border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 13px;min-height:35px
+}
+#extensionsPage button:enabled:hover,.ext-toolbar label:focus-within{border-color:var(--a);background:var(--tint)}
+#extensionsPage button:disabled{opacity:.48;cursor:default}
+#extensionsPage button.ext-primary{background:var(--a);color:var(--base);font-weight:650}
+#extensionsPage button.ext-primary:enabled:hover{background:var(--a);filter:brightness(1.1)}
+.ext-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#extTabs{margin-right:auto;gap:4px;flex-wrap:wrap}
+#extTabs button{background:none;border-color:transparent;color:var(--quiet);padding-inline:10px}
+#extTabs button[aria-pressed=true],#extensionsPage .ext-modes button[aria-pressed=true]{color:var(--a);background:var(--tint);border-color:var(--line)}
+#extensionsPage .ext-modes button{min-height:28px;padding:3px 10px;font-size:12px}
+#extensionsPage .ext-detail>div:not([class]){color:var(--quiet);font-size:13px;overflow-wrap:anywhere}
+.ext-card summary small{flex:none}
+.ext-card .ext-badge{max-width:32%;overflow:hidden;text-overflow:ellipsis}
+.ext-reload{justify-self:end}
+.ext-tool{margin-top:9px;border:1px solid var(--line);border-radius:8px}
+.ext-tool>summary{display:list-item;list-style:disclosure-closed;padding:9px 12px;overflow-wrap:anywhere}
+.ext-tool[open]>summary{list-style:disclosure-open;color:var(--a)}
+.ext-tool p,.ext-tool pre{margin:10px 12px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ext-tool pre{max-height:230px;overflow:auto;color:var(--quiet)}
+.ext-toolbar label{padding:0 11px;gap:6px;min-width:110px;flex:1;max-width:360px}
+#extSearch{font:inherit;min-width:0;width:100%;border:none;outline:none;color:var(--text);background:none}
+#extSearch::placeholder{color:var(--quiet)}
+.ext-subhead{font-size:12px;color:var(--quiet);padding:13px 2px}
+#extProject,.ext-copy :is(b,.ext-caption),#skillSuggestions .slash-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#extCount{white-space:nowrap}
+#extStatus:not(:empty),.ext-error,.ext-empty{padding:14px;border-radius:10px;color:var(--text);background:var(--tint);overflow-wrap:anywhere;line-height:1.6;margin-block:0 10px}
+#extStatus.ext-loading{
+ position:absolute;top:50%;left:50cqw;transform:translate(-50%,-50%);
+ width:max-content;max-width:calc(100% - 28px);margin:0;text-align:center
+}
+#extList{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+.ext-card{border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 93%,transparent);overflow:hidden}
+.ext-card[open]{border-color:color-mix(in srgb,var(--a) 48%,var(--line))}
+.ext-card summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:15px 18px}
+.ext-card summary:hover,.ext-card summary:focus-visible{background:var(--tint)}
+.ext-symbol{display:grid;place-items:center;border-radius:10px;width:38px;height:38px;flex:none;font:600 19px Consolas,monospace;color:var(--a);background:var(--tint)}
+.ext-copy{min-width:0;flex:1}
+.ext-copy b{font-size:15px;font-weight:600}
+.ext-card small,.ext-caption,.ext-arrow{color:var(--quiet);font-size:12px}
+.ext-badge{border:1px solid var(--line);white-space:nowrap;padding:1px 6px;border-radius:5px}
+.ext-caption{margin-top:4px;line-height:1.5}
+.ext-card .ext-on{color:var(--a)}
+.ext-arrow{font:20px/1 Arial;transition:transform .15s}
+.ext-card[open] .ext-arrow{transform:rotate(90deg)}
+.ext-detail{border-top:1px solid var(--line);padding:14px 20px;user-select:text}
+.ext-field{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.7;margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.ext-field span:first-child{color:var(--quiet)}
+.ext-actions{justify-content:flex-end;flex-wrap:wrap;margin-top:15px}
+#extConfirm{inset:0;margin:auto;max-width:94vw}
+#extConfirm h2{font-size:17px;margin:0;overflow-wrap:anywhere}
+#extConfirm p{white-space:pre-wrap;color:var(--quiet);overflow-wrap:anywhere;line-height:1.65;font-size:13px}
+#skillSuggestions{width:min(440px,calc(100% - 36px))}
+#skillSuggestions button{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.attach-chip.skill-chip{background:var(--tint);color:var(--a);border-color:color-mix(in srgb,var(--a) 40%,transparent)}
+@container (max-width:570px){
+ #extensionsPage{inset:56px 0 16px;padding:14px}
+ #extTabs{width:100%}
+ .ext-toolbar label{max-width:none}
+ .ext-card summary{gap:9px;padding:12px}
+ .ext-symbol{width:28px;height:30px;font-size:16px}
+ .ext-detail{padding:10px 12px}
+ .ext-field{grid-template-columns:44px minmax(0,1fr)}
+}

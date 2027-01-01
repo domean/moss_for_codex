@@ -1,0 +1,48 @@
+#sessionLists{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding-top:10px;margin-top:16px}
+.library-tabs{gap:3px;margin:0 0 7px;flex:none}
+.library-tabs button{padding:5px 9px;text-align:center;font-size:12px;color:var(--quiet);border-radius:min(7px,var(--radius))}
+.library-tabs button[aria-pressed=true]{color:var(--a);background:var(--tint);font-weight:600}
+.library-tabs button.icon,.section-head .icon{width:25px;height:26px;padding:3px;flex:none}
+.library-tabs button.icon svg,.section-head .icon svg{width:16px;height:16px}
+.library-tabs .end{margin-left:auto}
+#sidebarBody{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;scrollbar-width:thin;scrollbar-gutter:stable}
+#sidebarBody .empty,#libraryNote{padding:6px 9px;font-size:12px;line-height:1.6;color:var(--quiet);overflow-wrap:anywhere}
+#libraryNote{color:var(--a)}
+#pinnedList:not(:empty){margin-bottom:6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+#sidebarBody .library-more{width:100%;padding:6px 10px;font-size:12px;text-align:center;border-radius:6px;color:var(--quiet)}
+#sidebarBody .library-more:hover,.section-head .icon:hover{background:var(--tint);color:var(--a)}
+.section-head{gap:0}
+.section-head .proj{min-width:0;flex:1;padding-right:4px}
+.section-head .icon{color:var(--quiet)}
+@media(hover:hover){
+ .section-head:not(:hover):not(:focus-within) .icon{opacity:0;pointer-events:none}
+}
+#sidebarBody .section-over{box-shadow:inset 0 2px var(--a);background:var(--tint);border-radius:5px}
+#sidebarBody .section-head.section-over{box-shadow:inset 0 0 0 1px var(--a)}
+.proj .library-count{background:var(--tint);color:var(--a);font-size:10px;line-height:17px;padding:0 5px;border-radius:8px}
+#draftSection{max-width:36%;font-size:12px;color:var(--a)}
+#draftSection span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#draftSection i svg{width:14px;height:14px}
+.section-form{display:grid;gap:13px;padding:5px 2px;min-width:240px}
+.section-form input{font:inherit;background:var(--base);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:7px;outline-color:var(--a)}
+.section-form .row{gap:4px;justify-content:space-between}
+.section-form .icon{width:30px;height:30px}
+.section-form .swatch{display:grid;place-content:center;width:30px;height:30px;border-radius:7px}
+.section-form .swatch:before{content:"";width:15px;height:15px;border-radius:50%;background:var(--swatch)}
+.section-form button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a);background:var(--tint);color:var(--a)}
+.section-form p:empty{display:none}
+.section-form p{margin:0;font-size:12px;color:var(--a)}
+.section-form .btn{justify-self:end}
+#conversationFind{position:absolute;right:12px;top:8px;z-index:12;max-width:calc(100% - 24px);gap:3px;padding:5px 8px;background:var(--surface);border:1px solid var(--line);border-radius:min(10px,var(--radius));box-shadow:0 8px 30px #0005}
+#conversationFind input{width:180px;min-width:0;height:27px;outline:0;border:0;border-bottom:1px solid var(--a);background:none;color:var(--text);font:inherit;font-size:13px}
+#conversationFind span{font-size:11px;color:var(--quiet);padding:0 6px;white-space:nowrap}
+#conversationFind .icon{width:25px;height:25px;flex:none}
+#conversationFind .icon:disabled{opacity:.4;cursor:default}
+#conversationFind .icon svg{width:15px;height:15px}
+::highlight(moss-match){background-color:var(--tint);color:var(--a)}
+::highlight(moss-current){background-color:var(--a);color:var(--base)}
+@media(max-height:650px){
+ #sessionLists{margin-top:6px;padding-top:6px}
+ .library-tabs{margin-bottom:3px}
+ aside .themes{margin-top:6px;margin-bottom:6px}
+}

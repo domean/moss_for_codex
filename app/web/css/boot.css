@@ -1,0 +1,165 @@
+﻿#boot550{position:fixed;inset:0;z-index:2147483646;cursor:pointer;color:#e7ebf2;font:11px Consolas,monospace;letter-spacing:.19em;isolation:isolate;outline:none}
+#boot550 .field{position:absolute;inset:0;background:radial-gradient(ellipse at center,#15090c 0%,#050608 42%,#000 78%);overflow:hidden}
+#boot550 .bootEmblem,#boot550 .dial,#boot550 .seed,#boot550 .beam{position:absolute;left:50%;top:50%;translate:-50% -50%}
+#boot550 .bootEmblem{width:min(52vw,80vh);overflow:visible}
+#boot550 .dial{width:min(82vw,88vh);fill:none;stroke:#a6b6c6;stroke-width:.32}
+#boot550 .seed{width:9px;height:9px;border-radius:50%;background:#ff1428;box-shadow:0 0 6px red,0 0 22px 6px #ff001ac9,0 0 80px 20px #eb001644}
+#boot550 .beam{height:1px;background:linear-gradient(90deg,transparent,#ff001b,#fff,#ff001b,transparent);box-shadow:0 0 12px #ff0018}
+#boot550 .status{position:absolute;bottom:calc(50% - min(27vw,30vh));width:100%;text-align:center;line-height:2.3}
+#boot550 .status b{color:#ff3448;font-weight:400}
+#boot550 .status small{color:#87919e;display:block}
+#boot550 .hint{position:absolute;bottom:4%;right:3%;color:#84858a;font-size:10px}
+html.boot-pending::before{content:"";position:fixed;inset:0;z-index:2147483647;background:#000}
+#boot550-error{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(ellipse at center,#23090f,#050608 62%,#000);color:#f5f7fa}
+#boot550-error img{width:min(48vw,280px)}
+#boot550-error h2{color:#ff5362;font-size:clamp(18px,4vw,26px);margin:12px 0 0}
+#boot550-error p{color:#c3c7cf;max-width:40ch;margin:0;overflow-wrap:anywhere}
+#boot550-error button{padding:8px 16px;border:1px solid #a5424d;border-radius:4px;color:#f5f7fa;background:#31131a;cursor:pointer}
+
+
+.theme-emblem{display:inline-block;background:currentColor;mask:var(--emblem-url) center/contain no-repeat}
+.hero h1:has(>.theme-emblem){display:flex;align-items:center;gap:.28em}
+.hero h1>.theme-emblem{width:1.18em;aspect-ratio:1;flex:none}
+/* The wider UEG artwork fills only 84% of its square mask vertically. */
+[data-skin="ueg"] .hero h1>.theme-emblem{width:1.4em}
+.theme-emblem.intro-hidden{visibility:hidden}
+.theme-intro,.theme-intro-error{position:fixed;inset:0;z-index:2147483646;color:#f1f7ff}
+.theme-intro{
+ --symbol:min(55vw,43vh);
+ isolation:isolate;
+ overflow:hidden;
+ outline:none;
+ cursor:pointer;
+ text-align:center;
+ background:transparent;
+}
+.intro-scene,.nav-sky,.ueg-silk{position:absolute;inset:0;overflow:hidden}
+.intro-scene{background:#01040a}
+.intro-drawing,.intro-mark{
+ position:absolute;
+ width:var(--symbol);
+ height:var(--symbol);
+ top:40%;
+ left:50%;
+ translate:-50% -50%;
+ color:var(--a);
+}
+.intro-drawing svg{display:block;width:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.35}
+.intro-drawing,.intro-mark{pointer-events:none}
+.intro-caption{
+ position:absolute;
+ top:calc(40% + var(--symbol)/2 + 4vh);
+ inset-inline:12px;
+ display:grid;
+ justify-items:center;
+ gap:clamp(5px,1.2vh,15px);
+ text-shadow:0 2px 12px #000;
+}
+.intro-caption strong{font:500 clamp(22px,min(4.9vw,4.5vh),56px)/1.2 'Microsoft YaHei UI',sans-serif;letter-spacing:.22em;padding-left:.22em}
+.intro-caption small{font:500 clamp(9px,min(2.5vw,1.58vh),19px)/1.3 'Bahnschrift','Segoe UI',sans-serif;letter-spacing:.3em;color:var(--a);padding-left:.3em}
+.intro-status{display:flex;align-items:center;gap:15px;margin-top:1.4vh;font-size:clamp(11px,1.5vh,16px);letter-spacing:.16em;color:#dae6f4}
+.intro-status::before,.intro-status::after{content:"";width:min(11vw,80px);height:1px;background:linear-gradient(90deg,transparent,var(--a));opacity:.65}
+.intro-status::after{transform:rotate(180deg)}
+.intro-skip{position:absolute;right:2%;bottom:2%;padding:10px;color:#d8e1ec;letter-spacing:.14em;font:11px Consolas,monospace;text-shadow:0 1px 3px #000,0 0 5px #000}
+.intro-skip:hover{color:white;background:none}
+@media(max-height:440px){
+ .theme-intro{--symbol:min(46vw,35vh)}
+ .intro-caption{gap:4px}
+ .intro-status{margin-top:0}
+ .intro-skip{bottom:0;right:0}
+}
+
+/* Navigator: a rotating station above a backlit atmospheric limb. */
+.nav-sky{
+ background:
+  radial-gradient(ellipse at 50% 43%,#0c355983,transparent 49%),
+  radial-gradient(ellipse at 54% 105%,#184668,#031022 51%,#000208 87%);
+ animation:boot-fade 1.6s both;
+}
+.nav-sky::before,.nav-sky::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background-image:
+  radial-gradient(circle at 28% 11%,#a8c7e5 0.5px,transparent 1.1px),
+  radial-gradient(circle at 82% 61%,#d6ecff 0.7px,transparent 1.3px),
+  radial-gradient(circle at 35% 86%,#789abb 0.6px,transparent 1.1px),
+  radial-gradient(circle at 77% 29%,#9ad1ff 0.6px,transparent 1.2px);
+ background-size:171px 153px,303px 267px,249px 199px,389px 303px;
+ opacity:.64;
+}
+.nav-sky::after{transform:rotate(29deg) scale(1.45);opacity:.35}
+.nav-dawn{
+ position:absolute;
+ top:87%;
+ left:-40%;
+ width:180%;
+ height:80%;
+ border-radius:50%;
+ background:radial-gradient(ellipse at 50% 0,#204871,#071831 28%,#030711 60%);
+ box-shadow:inset 0 2px 2px #e4faff,inset 0 6px 11px #68bfff99,0 -2px 5px #82dfff,0 -7px 25px #2686ee,0 -35px 105px #225eaf87;
+}
+.nav-dawn::before{
+ content:"";
+ position:absolute;
+ inset:-9vh 28% auto;
+ height:18vh;
+ background:radial-gradient(ellipse closest-side,#fff 0%,#e2fcff 2%,#7fd5ff99 8%,#4aa9ff35 32%,transparent 100%);
+}
+.nav-dawn::after{
+ content:"";
+ position:absolute;
+ top:0;
+ left:25%;
+ width:50%;
+ height:1px;
+ background:linear-gradient(90deg,transparent,white,transparent);
+}
+.navigator .intro-drawing{color:#b0edff;filter:drop-shadow(0 0 5px #2d9cff88)}
+.nav-hull circle{stroke-dasharray:1 1;stroke-width:2.4}
+.nav-frame{stroke-width:1}
+.nav-spine{stroke-width:2}
+.navigator .intro-mark,[data-skin="navigator"] h1>.theme-emblem{background:linear-gradient(145deg,#fff,#b0efff 56%,#57beff)}
+
+/* UEG: a gold seal assembled on dark blue fabric. */
+.ueg-silk{
+ background:
+  radial-gradient(ellipse at 50% 40%,#152c4a70,#03081485 69%,#010410 95%),
+  linear-gradient(117deg,#030a19 10%,#1c3c62 19%,#10233b 24%,#071324 29%,#172f4d 41%,#06152b 54%,#234061 65%,#091326 72%,#21375a 80%,#010715);
+ animation:boot-fade 2s both;
+}
+.ueg-silk::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:repeating-linear-gradient(37deg,#fff1 0 1px,transparent 1px 3px);
+ opacity:.16;
+}
+.ueg .intro-caption strong{font-family:'STSong','SimSun',serif;font-weight:700;color:#fff8e8}
+.ueg .intro-caption small{font-family:Georgia,serif}
+.ueg .intro-drawing{stroke-linecap:round;color:#efca87}
+.ueg .intro-drawing svg{stroke-width:1.15}
+.latitude,.meridians path{stroke-dasharray:1 1}
+.ueg .intro-mark{background:none;container-type:inline-size}
+.ueg .intro-mark i{
+ position:absolute;
+ inset:0;
+}
+.ueg .intro-mark i,[data-skin="ueg"] h1>.theme-emblem{
+ background:linear-gradient(132deg,#be843b 0%,#f5d693 24%,#fff2cc 36%,#d8a752 54%,#f9de9f 69%,#b48139 90%);
+}
+/* In the square mask the South Pole is at (50%, 42.6%), radius 34.5%. */
+.seal-map{clip-path:circle(35% at 50% 42.6%);transform-origin:50% 42.6%}
+.seal-branches{
+ mask:radial-gradient(circle at 50% 42.6%,transparent 34.9cqw,black 35cqw),
+      linear-gradient(to top,black calc(var(--growth) - 20%),transparent var(--growth));
+ mask-composite:intersect;
+}
+.ueg .intro-mark .seal-sheen{background:linear-gradient(112deg,transparent 35%,#fff7ce 49%,transparent 62%)}
+@keyframes boot-fade{from{opacity:0}to{opacity:1}}
+.theme-intro-error button{background:#0b1828;color:#eef5ff;border:1px solid #b1c9e16b;border-radius:4px;padding:6px 12px;cursor:pointer}
+.theme-intro-error{display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at center,#15263a,#03060d 70%)}
+.theme-intro-error .theme-emblem{width:min(33vw,25vh);height:min(33vw,25vh);color:#ffc384}
+.theme-intro-error.ueg .theme-emblem{color:#f19490}
+.theme-intro-error h2,.theme-intro-error p{margin:0;overflow-wrap:anywhere;max-width:50ch}
+

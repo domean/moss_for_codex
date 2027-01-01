@@ -1,0 +1,57 @@
+.chat article{font-size:var(--chat-font,16px)}
+@container (min-width:701px){
+ .chat:not(.preview-open) .workspace{width:min(81%,var(--chat-width,1020px))}
+}
+.no-unread .thread .unread-dot{display:none}
+.profile #settingsEntry{width:27px;height:27px;flex:none;justify-content:center;border-radius:7px;color:var(--quiet)}
+.profile #settingsEntry:hover i{color:var(--a)}
+#settingsDialog,#settingsConfirm{inset:0;margin:auto;padding:0;border-radius:16px;color:var(--text);background:var(--surface);border:1px solid var(--line)}
+#settingsDialog::backdrop,#settingsConfirm::backdrop{background:#02050a91;backdrop-filter:blur(4px)}
+#settingsDialog{width:min(790px,94vw);height:min(575px,91dvh);overflow:hidden}
+#settingsDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.set-heading,.set-footer{padding:14px 20px;min-height:56px}
+.set-heading{border-bottom:1px solid var(--line)}
+.set-footer{border-top:1px solid var(--line)}
+.set-layout{display:grid;grid-template-columns:166px minmax(0,1fr);min-height:0}
+#settingsSections{padding:14px 10px;background:color-mix(in srgb,var(--base) 40%,var(--surface));border-right:1px solid var(--line);overflow:auto}
+#settingsSections button{display:block;margin-bottom:5px;width:100%;padding:10px 16px;border-radius:8px}
+#settingsSections [aria-pressed=true]{color:var(--a);background:var(--tint);font-weight:600}
+#settingsContent{padding:4px 25px 24px;overflow:auto;overscroll-behavior:contain}
+#settingsContent h2,#settingsConfirm h2{margin:22px 0 10px;font-size:16px}
+#settingsContent label{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:50px;padding:8px 0;border-bottom:1px solid var(--line)}
+#settingsContent p,#settingsConfirm p,#settingsMessage{font-size:13px;color:var(--quiet);line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+#settingsMessage{color:var(--text);max-height:62px;overflow:auto}
+#settingsContent input[type=checkbox]{appearance:none;cursor:pointer;margin:0;width:35px;height:20px;flex:none;border-radius:20px;background:color-mix(in srgb,var(--text) 22%,var(--surface));padding:3px}
+#settingsContent input[type=checkbox]::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--text)}
+#settingsContent input:checked{background:var(--a)}
+#settingsContent input:checked::after{margin-left:15px;background:var(--base)}
+#settingsContent select,#settingsContent button,#settingsConfirm button,.set-footer button{
+ background:color-mix(in srgb,var(--base) 48%,var(--surface));color:var(--text);border:1px solid var(--line);font:inherit;font-size:13px;padding:8px 12px;border-radius:8px
+}
+#settingsContent select{min-width:150px;max-width:63%}
+#settingsContent select option{background:var(--surface)}
+#settingsDialog button:enabled:hover,#settingsConfirm button:enabled:hover{border-color:var(--a)}
+#settingsDialog :disabled{opacity:.46;cursor:default}
+#settingsDialog #prefSave,#settingsConfirm #settingsYes{background:var(--a);color:var(--base);font-weight:600;white-space:nowrap}
+#settingsConfirm{padding:20px 24px}
+#settingsConfirm h2{margin-top:0}
+.set-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#settingsContent #accountLogout{margin-left:auto}
+#accountDetails,#prefSample{padding:14px;margin:16px 0;background:var(--tint);border-radius:8px;line-height:1.7;overflow-wrap:anywhere;user-select:text}
+#prefSample{border-left:3px solid var(--a)}
+#memorySummary{max-height:185px;overflow:auto;overscroll-behavior:contain;margin-top:12px;padding:12px 15px;background:var(--tint);border-radius:10px;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;line-height:1.7}
+#memoryCount{font-size:13px;color:var(--quiet)}
+#settingsContent #memoryReset:enabled,#memoryYes:enabled{color:#ffab90}
+#memoryConfirm{inset:0;margin:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);width:min(440px,93vw)}
+#memoryConfirm::backdrop{background:#03070b94;backdrop-filter:blur(3px)}
+#memoryConfirm h2{margin:0;font-size:17px}
+#memoryConfirm p{color:var(--quiet)}
+#memoryPhrase{width:100%;margin:10px auto 18px;background:var(--tint);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:8px;font:inherit}
+#memoryConfirm button{padding:8px 12px;background:var(--tint);border-radius:8px}
+#memoryConfirm button:disabled{opacity:.45}
+@media(max-width:790px){
+ .set-layout{grid-template-columns:132px minmax(0,1fr)}
+ #settingsContent{padding-inline:16px}
+ #settingsSections button{padding-inline:10px}
+ .set-heading,.set-footer{padding:9px 15px;min-height:43px}
+}

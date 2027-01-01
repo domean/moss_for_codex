@@ -1,0 +1,73 @@
+#terminalEntry{flex:none;color:var(--quiet);border-radius:8px}
+#terminalEntry:enabled:hover,#terminalEntry.term-busy{color:var(--a);background:var(--tint)}
+#terminalEntry:disabled{opacity:.45;cursor:default}
+#terminalDialog,#termConfirm{inset:0;margin:auto;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:16px;padding:0;box-shadow:0 20px 64px #0005}
+#terminalDialog::backdrop,#termConfirm::backdrop{background:#03070d88;backdrop-filter:blur(5px)}
+#terminalDialog{width:min(876px,94vw);height:min(622px,91dvh);overflow:hidden}
+#terminalDialog[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#terminalDialog.jobs{grid-template-rows:auto minmax(0,1fr)}
+#terminalDialog.jobs>:not(.term-top,#termJobs){display:none}
+.term-pages{gap:3px;flex:none;background:color-mix(in srgb,var(--base) 65%,transparent);padding:2px;border-radius:9px}
+.term-pages [aria-pressed=true]{color:var(--a);background:var(--tint)}
+#termJobs{display:flex;min-height:0;flex-direction:column}
+#termJobStatus{font-size:12px;line-height:1.6;overflow-wrap:anywhere;max-height:72px;overflow:auto;color:var(--quiet)}
+#termJobList{flex:1;min-height:0;padding:0 20px;overflow:auto;overscroll-behavior:contain;user-select:text}
+#termJobList .term-result{gap:9px}
+#termJobList .term-result span{overflow-wrap:anywhere}
+#termJobList .term-command code{max-height:10em;overflow:auto}
+#termJobList .term-command>span{overflow:hidden;text-overflow:ellipsis;max-width:40%}
+#terminalDialog .term-stop:enabled,#terminalDialog #termJobClean:enabled{color:var(--a)}
+#terminalDialog button,#termConfirm button,#terminalDialog select{font:inherit;font-size:13px;border-radius:7px;padding:6px 10px;white-space:nowrap}
+#terminalDialog button.icon{width:28px;height:28px;padding:0;flex:none}
+#terminalDialog :disabled{opacity:.45;cursor:default}
+#terminalDialog button:enabled:hover,#termConfirm button:enabled:hover{background:var(--tint);color:var(--a)}
+.term-top{padding:12px 18px;border-bottom:1px solid var(--line)}
+.term-top strong{white-space:nowrap}
+.term-top>i,.term-line>i,.term-command i,.term-empty i{color:var(--a)}
+#termPath{min-width:0;font:13px Consolas,monospace;color:var(--quiet);margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text}
+.term-bar{gap:6px;padding:7px 15px;border-bottom:1px solid var(--line)}
+#termTabs{overflow-x:auto;scrollbar-width:thin;gap:4px}
+.term-tab{border-radius:8px;gap:0;color:var(--quiet);flex:none}
+.term-tab:has([aria-pressed=true]){background:var(--tint);color:var(--a)}
+#terminalDialog .term-tab button.icon{width:23px;height:23px;margin-right:3px}
+.term-tab svg{width:14px;height:14px}
+.term-running::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--a);margin-left:8px;vertical-align:middle}
+#termOutput{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px;background:color-mix(in srgb,var(--base) 65%,var(--surface));user-select:text;scrollbar-width:thin}
+.term-empty{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:var(--quiet);font-size:13px;line-height:1.6;text-align:center}
+.term-empty i{border-radius:12px;background:var(--tint);padding:10px}
+.term-empty svg{width:25px;height:25px}
+.term-empty strong{font-size:16px;color:var(--text)}
+.term-record{padding:16px 0 10px;border-bottom:1px solid var(--line)}
+.term-record:last-child{border-bottom:0}
+.term-command{align-items:flex-start;gap:9px}
+.term-command>span{margin-left:auto;white-space:nowrap;border:1px solid var(--line);padding:2px 6px;font-size:11px;border-radius:6px;color:var(--quiet)}
+.term-command code,#termOutput pre,#termConfirm pre,#termInput{font:14px/1.6 Consolas,'Microsoft YaHei UI',monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;user-select:text}
+#termOutput pre{margin:9px 0 5px 27px;color:color-mix(in srgb,var(--text) 74%,var(--quiet))}
+#terminalDialog .term-link{display:inline;white-space:inherit;padding:0;font:inherit;color:var(--a);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.term-result,.term-progress{margin:7px 0 0 27px;font-size:12px;color:var(--quiet);gap:3px;flex-wrap:wrap}
+#terminalDialog .term-result button{font-size:12px;padding:5px 8px}
+#terminalDialog .term-quote,#termInfo button{color:var(--a)}
+.term-fail{color:#ffab90}
+#termInfo{padding:8px 18px;color:var(--quiet);font-size:12px;line-height:1.5;border-top:1px solid var(--line)}
+#termStatus{max-height:54px;overflow:auto;overflow-wrap:anywhere}
+.term-bottom{margin:0 16px 15px;border:1px solid var(--line);background:color-mix(in srgb,var(--base) 32%,var(--surface));border-radius:12px}
+.term-bottom:focus-within{border-color:color-mix(in srgb,var(--a) 60%,var(--line))}
+.term-line{align-items:flex-start;padding:10px 12px 4px}
+.term-line>i{margin-top:2px}
+#termInput{flex:1;resize:none;padding:0;min-height:38px;background:transparent}
+.term-actions{padding:5px 10px 9px;gap:7px}
+.term-actions span{color:var(--quiet);font-size:12px}
+#terminalDialog select{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:5px 8px}
+#terminalDialog #termRun,#termConfirm #termYes{background:var(--a);color:var(--base);font-weight:600;padding:7px 15px;gap:6px}
+#termRun svg{width:15px;height:15px;fill:currentColor}
+#termConfirm{padding:21px;width:min(520px,93vw)}
+#termConfirm p{overflow-wrap:anywhere;color:var(--quiet)}
+#termConfirm pre{overflow:auto;max-height:42dvh;padding:12px;border-radius:7px;background:var(--tint)}
+@media(max-width:620px),(max-height:490px){
+ .term-top,.term-bar,#termInfo{padding:5px 10px}
+ .term-actions span,.term-empty span{display:none}
+ #termOutput{padding:0 12px}
+ #termOutput pre,.term-result{margin-left:0}
+ .term-bottom{margin:0 8px 8px}
+ #terminalDialog select{padding-inline:3px}
+}
