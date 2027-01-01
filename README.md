@@ -2,18 +2,38 @@
 
 MOSS 通过本机 Codex App Server 打开会话、发送任务和处理审批。桌面窗口使用 Win32 和 WebView2，提供 550W、领航员和联合政府三套主题。安装和启动 MOSS 都会保留官方客户端的界面及安装文件。
 
-## 快速开始
+## 下载、解压并启动（Windows x64）
 
-1. 在 Windows x64 上安装并打开一次 Codex，确认账户或模型服务可用。Windows 候选发行包自带 Node.js。源码运行需要单独安装 x64 Node.js。若提示缺少 WebView2，点击启动窗口的下载按钮，安装微软 Evergreen Runtime 后重新启动。
-2. 把整个 MOSS 目录放在可写位置。保留 `MOSS.exe` 旁的 `Microsoft.Web.WebView2.Core.dll`、`WebView2Loader.dll`、`app`、`config` 和 `art`。直接双击 `MOSS.exe`，等左下角显示「已连接」。
-3. 在侧栏选择会话，或点「新对话」。发送前检查输入框下方的工作目录、模型和权限。默认工作区是本目录的 `Work`，也可以从目录选择器打开自己的项目。
-4. 更新 MOSS 后先保存文件和草稿，关闭旧窗口，再打开 `MOSS.exe`。单独用浏览器打开 `app/web/index.html` 可预览外观，无法连接本机服务。
+1. 安装 Windows 版 Codex，打开一次，确认账户或模型服务可用。
+2. [直接下载 MOSS-windows-x64.zip](https://github.com/domean/moss_for_codex/releases/download/v1.0.0-rc.1/MOSS-windows-x64.zip)，或在[发布页](https://github.com/domean/moss_for_codex/releases)的 **Assets（资产）** 中选择同名程序包。程序包已包含 Node.js。
+3. 右键 ZIP，选择 **全部解压**，目标选自己有写入权限的文件夹。打开解压后的 `MOSS` 文件夹，双击 **`MOSS.exe`**。移动程序时请移动整个文件夹，EXE 会读取旁边的 DLL、运行时和资源。
+4. 首次启动若提示缺少 WebView2，点击提示中的微软下载按钮，安装 Evergreen Runtime 后重新打开。若提示登录，在 **设置 → 账户** 中登录。左下角显示「已连接」后，选择已有会话或点「新对话」。
 
-本次验收使用 Node.js 26.13.1 和 Codex 0.180.0-alpha.5.1。窗口最小尺寸为 760 × 560 个逻辑像素。拖动标题栏可以贴靠屏幕，双击可切换最大化。脚本、样式和素材从同目录读取。
+默认工作目录为程序目录下的 `Work`，也可以选择自己的项目。更新前请保存草稿和工作文件，再关闭旧窗口。
 
-## 从源码构建
+## 克隆仓库并生成 MOSS.exe
 
-解压源码包后，在项目目录用 Windows PowerShell 运行 `.\launcher\Build.ps1`，再双击生成的 `MOSS.exe`。构建工具使用系统 .NET Framework 的 C# 编译器，WebView2 SDK 文件和网页依赖已随包提供。如要制作相同结构的两个发布包，使用 x64 Node.js v26.13.1 运行 `node launcher/package.cjs ..\MOSS-dist`，输出目录须为新目录。
+在 Windows x64 上准备好 Git 和 Windows PowerShell。运行源码版还需要 x64 Node.js、Codex 和 WebView2。已验证的 Node.js 版本为 **26.13.1**。仓库已包含 WebView2 SDK 文件和网页依赖。
+
+在准备存放源码的文件夹打开 **Windows PowerShell**，依次运行：
+
+```powershell
+git clone https://github.com/domean/moss_for_codex.git
+cd moss_for_codex
+.\launcher\Build.ps1
+```
+
+脚本调用系统 .NET Framework 自带的 C# 编译器，完成后会打印生成路径。**`MOSS.exe` 位于仓库根目录**，可双击，也可以在刚才的窗口运行：
+
+```powershell
+.\MOSS.exe
+```
+
+如果下载的是发布页中的 `MOSS-source.zip`，请先全部解压，在包含 `launcher` 文件夹的目录打开 Windows PowerShell，从构建命令开始执行。
+
+如需制作可分发的 ZIP，使用 x64 Node.js v26.13.1 在仓库根目录运行 `node launcher/package.cjs ..\MOSS-dist`。输出目录须为新目录，脚本会生成 Windows 程序包、源码包和 SHA-256 校验文件。
+
+本次验收使用 Node.js 26.13.1 和 Codex 0.180.0-alpha.5.1。窗口最小尺寸为 760 × 560 个逻辑像素。拖动标题栏可以贴靠屏幕，双击可切换最大化。
 
 ## 用键盘找到内容
 
